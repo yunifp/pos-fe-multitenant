@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Modal, TouchableOpacity, ScrollView, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { X, Check, Layers, Tag } from 'lucide-react-native';
 import { useSettingStore } from '../stores/settingStore';
+import InputField from './InputField'; // <--- Import komponen baru
 
 interface Props {
     visible: boolean;
@@ -51,11 +52,6 @@ export default function CategoryFormModal({ visible, onClose, onSubmit, initialD
         else setTargetBranchIds(p => [...p, id]);
     };
 
-    const selectAllBranches = () => {
-        if (targetBranchIds.length === branches.length) setTargetBranchIds([]);
-        else setTargetBranchIds(branches.map(b => b.id));
-    };
-
     return (
         <Modal visible={visible} animationType="slide" transparent statusBarTranslucent>
             <View className="flex-1 bg-black/60 justify-end">
@@ -81,13 +77,13 @@ export default function CategoryFormModal({ visible, onClose, onSubmit, initialD
                                     <Text className="font-bold text-slate-800 text-base">Detail Kategori</Text>
                                 </View>
 
-                                <Text className="text-slate-600 font-semibold mb-2 text-sm">Nama Kategori</Text>
-                                <TextInput
-                                    className="bg-gray-50 border border-gray-200 p-4 rounded-xl text-base font-semibold text-slate-800"
+                                {/* MENGGUNAKAN INPUT FIELD REUSABLE */}
+                                <InputField
+                                    label="Nama Kategori"
+                                    isRequired={true}
                                     placeholder="Contoh: Minuman, Makanan Berat"
-                                    value={name} onChangeText={setName}
-                                    placeholderTextColor="#94A3B8"
-                                    autoFocus={!initialData}
+                                    value={name}
+                                    onChangeText={setName}
                                 />
                             </View>
 

@@ -1,35 +1,18 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, Modal, TouchableOpacity, ScrollView, TextInput, Switch, KeyboardAvoidingView, Platform, Alert, Image, ActivityIndicator, useWindowDimensions } from 'react-native';
-import { X, Check, Trash2, Plus, Box, DollarSign, Archive, Tag, Camera, Upload } from 'lucide-react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, Modal, TouchableOpacity, ScrollView, Switch, KeyboardAvoidingView, Platform, Alert, Image, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { X, Check, Trash2, Box, DollarSign, Archive, Camera } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useSettingStore } from '../stores/settingStore';
 import api from '../api/api';
+import InputField from './InputField'; // <--- Import komponen baru
 
 interface Props {
     visible: boolean; onClose: () => void; onSubmit: (data: any) => Promise<void>; initialData?: any; categories: any[]; branches: any[]; userRole: string;
 }
 
-const InputField = ({ label, value, onChangeText, placeholder, icon, keyboardType = 'default', error }: any) => {
-    const [isFocused, setIsFocused] = useState(false);
-    return (
-        <View className="mb-3">
-            {label && <Text className={`text-[9px] font-bold uppercase mb-1 ml-1 ${error ? 'text-rose-500' : 'text-slate-400'}`}>{label}</Text>}
-            <View className={`flex-row items-center px-3 h-11 rounded-xl border ${isFocused ? 'bg-white border-indigo-500 shadow-sm' : error ? 'bg-rose-50 border-rose-200' : 'bg-gray-50 border-gray-200'}`}>
-                {icon && <View className="mr-2 opacity-50">{icon}</View>}
-                <TextInput
-                    className="flex-1 text-xs font-semibold text-slate-800"
-                    value={value} onChangeText={onChangeText} placeholder={placeholder}
-                    placeholderTextColor="#94A3B8" keyboardType={keyboardType}
-                    style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : undefined}
-                />
-            </View>
-        </View>
-    );
-};
-
 export default function ProductFormModal({ visible, onClose, onSubmit, initialData, categories, branches, userRole }: Props) {
     const { settings } = useSettingStore();
-    const { width, height } = useWindowDimensions();
+    const { width } = useWindowDimensions();
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState<string[]>([]);
 
@@ -38,7 +21,7 @@ export default function ProductFormModal({ visible, onClose, onSubmit, initialDa
     const [categoryId, setCategoryId] = useState<number | null>(null);
     const [image, setImage] = useState<string | null>(null);
     const [hasVariants, setHasVariants] = useState(false);
-    const [openPrice, setOpenPrice] = useState(false); // <--- TAMBAHAN STATE
+    const [openPrice, setOpenPrice] = useState(false);
     const [trackStock, setTrackStock] = useState(true);
     const [singlePrice, setSinglePrice] = useState('');
     const [singleHpp, setSingleHpp] = useState('');
@@ -59,7 +42,7 @@ export default function ProductFormModal({ visible, onClose, onSubmit, initialDa
                 setCategoryId(initialData.categoryId || null);
                 setImage(initialData.image ? (api.defaults.baseURL?.replace('/api', '') + initialData.image) : null);
                 setHasVariants(!!initialData.hasVariants);
-                setOpenPrice(!!initialData.openPrice); // <--- TAMBAHAN SYNC DATA
+                setOpenPrice(!!initialData.openPrice);
                 const firstVar = initialData.variants?.[0];
                 setTrackStock(firstVar?.manageStock ?? true);
 
@@ -77,8 +60,7 @@ export default function ProductFormModal({ visible, onClose, onSubmit, initialDa
                 }
             } else {
                 setName(''); setDescription(''); setCategoryId(null); setImage(null); setHasVariants(false);
-                setOpenPrice(false); // <--- TAMBAHAN RESET
-                setTrackStock(false);
+                setOpenPrice(false); setTrackStock(true);
                 setSinglePrice(''); setSingleHpp(''); setSingleStock(''); setSingleMinStock(''); setSingleSku('');
                 setVariants([{ stableKey: Math.random().toString(), name: '', price: '', hpp: '', stock: '', minStock: '', sku: '' }]);
                 setTargetBranchIds([]);
@@ -96,7 +78,6 @@ export default function ProductFormModal({ visible, onClose, onSubmit, initialDa
         if (!name.trim()) errs.push('name');
         if (!categoryId) errs.push('category');
 
-        // JIKA openPrice TRUE, Harga Jual boleh 0/kosong
         if (!hasVariants && !openPrice) {
             if (!singlePrice || Number(singlePrice) <= 0) errs.push('price');
         } else if (hasVariants) {
@@ -123,14 +104,7 @@ export default function ProductFormModal({ visible, onClose, onSubmit, initialDa
             }];
 
             await onSubmit({
-                id: initialData?.id,
-                name,
-                description,
-                categoryId,
-                image,
-                hasVariants,
-                openPrice, // <--- TAMBAHAN PAYLOAD
-                variants: finalVariants,
+                id: initialData?.id, name, description, categoryId, image, hasVariants, openPrice, variants: finalVariants,
                 targetBranchIds: userRole === 'OWNER' && !initialData ? targetBranchIds : undefined
             });
             onClose();
@@ -153,8 +127,8 @@ export default function ProductFormModal({ visible, onClose, onSubmit, initialDa
                             <TouchableOpacity onPress={pickImage} className="items-center justify-center w-20 h-20 overflow-hidden border-2 border-dashed bg-slate-50 border-slate-200 rounded-xl">
                                 {image ? <Image source={{ uri: image }} className="w-full h-full" /> : <Camera size={24} color="#94A3B8" />}
                             </TouchableOpacity>
-                            <View className="flex-1 ml-4">
-                                <InputField label="NAMA PRODUK" placeholder="Ketik nama..." value={name} onChangeText={setName} error={errors.includes('name')} />
+                            <View className="flex-1 ml-4 pt-4">
+                                <InputField label="NAMA PRODUK" isRequired={errors.includes('name')} placeholder="Ketik nama..." value={name} onChangeText={setName} />
                             </View>
                         </View>
 
@@ -193,7 +167,7 @@ export default function ProductFormModal({ visible, onClose, onSubmit, initialDa
 
                             {!hasVariants ? (
                                 <View className="flex-row flex-wrap gap-2">
-                                    <View className="w-[48%]"><InputField label="HARGA JUAL" value={singlePrice} onChangeText={setSinglePrice} keyboardType="numeric" error={errors.includes('price')} /></View>
+                                    <View className="w-[48%]"><InputField label="HARGA JUAL" isRequired={errors.includes('price')} value={singlePrice} onChangeText={setSinglePrice} keyboardType="numeric" /></View>
                                     <View className="w-[48%]"><InputField label="HPP (MODAL)" value={singleHpp} onChangeText={setSingleHpp} keyboardType="numeric" /></View>
                                     {trackStock && (
                                         <>
@@ -210,8 +184,8 @@ export default function ProductFormModal({ visible, onClose, onSubmit, initialDa
                                                 <Text className="text-[10px] font-black text-indigo-500 uppercase">Varian #{i + 1}</Text>
                                                 {i > 0 && <TouchableOpacity onPress={() => setVariants(variants.filter((_, idx) => idx !== i))}><Trash2 size={14} color="#EF4444" /></TouchableOpacity>}
                                             </View>
-                                            <InputField label="NAMA VARIAN" value={v.name} onChangeText={(t: any) => { const nv = [...variants]; nv[i].name = t; setVariants(nv); }} error={errors.includes(`variant-${i}`)} />
-                                            <View className="flex-row gap-2">
+                                            <InputField label="NAMA VARIAN" isRequired={errors.includes(`variant-${i}`)} value={v.name} onChangeText={(t: any) => { const nv = [...variants]; nv[i].name = t; setVariants(nv); }} />
+                                            <View className="flex-row gap-2 pt-2">
                                                 <View className="flex-1"><InputField label="HARGA JUAL" value={v.price} onChangeText={(t: any) => { const nv = [...variants]; nv[i].price = t; setVariants(nv); }} keyboardType="numeric" /></View>
                                                 <View className="flex-1"><InputField label="HPP (Modal)" value={v.hpp} onChangeText={(t: any) => { const nv = [...variants]; nv[i].hpp = t; setVariants(nv); }} keyboardType="numeric" /></View>
                                             </View>

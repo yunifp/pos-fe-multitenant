@@ -46,22 +46,21 @@ export default function BranchSelector({ branches, selectedId, onSelect, showAll
 
     return (
         <>
-            {/* TRIGGER BUTTON (Lebih besar dan responsif untuk mobile) */}
+            {/* TRIGGER BUTTON (Tinggi disamakan h-12 dengan SearchBar) */}
             <TouchableOpacity
                 onPress={() => setVisible(true)}
-                className="flex-row items-center px-4 py-3 bg-white border shadow-sm rounded-2xl border-slate-200 active:bg-slate-50"
-                style={{ height: 56 }} // Standar tinggi h-14 agar nyaman di mobile
+                className="flex-row items-center px-3 bg-white border shadow-sm rounded-xl border-slate-200 active:bg-slate-50 h-12"
             >
-                <View className="p-2 rounded-lg bg-indigo-50">
-                    <Store size={20} color={settings.themePrimaryColor || '#4F46E5'} />
+                <View className="p-1.5 rounded-lg bg-indigo-50">
+                    <Store size={18} color={settings.themePrimaryColor || '#4F46E5'} />
                 </View>
-                <View className="flex-1 mx-3">
-                    <Text className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Lokasi Cabang</Text>
-                    <Text className="text-sm font-bold text-slate-700" numberOfLines={1}>
+                <View className="flex-1 mx-2 justify-center">
+                    <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-0.5">Lokasi</Text>
+                    <Text className="text-xs font-bold text-slate-700 leading-tight" numberOfLines={1}>
                         {getSelectedName()}
                     </Text>
                 </View>
-                <ChevronDown size={20} color="#64748B" />
+                <ChevronDown size={18} color="#64748B" />
             </TouchableOpacity>
 
             {/* MODAL SELECTION */}
